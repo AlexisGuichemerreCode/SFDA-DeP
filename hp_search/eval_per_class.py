@@ -37,6 +37,8 @@ from dlib.datasets.wsol_loader import get_data_loader  # noqa: E402
 from dlib.process.instantiators import get_model  # noqa: E402
 from dlib.utils.tools import Dict2Obj, get_cpu_device  # noqa: E402
 from dlib.utils.reproducibility import set_seed  # noqa: E402
+import dlib.dllogger as DLLogger  # noqa: E402
+from dlib.dllogger import ArbStdOutBackend, Verbosity  # noqa: E402
 
 
 class _Loader(yaml.SafeLoader):
@@ -165,6 +167,9 @@ def main():
     ap.add_argument('--cudaid', type=int, default=0)
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
+    # get_model() logs through DLLogger: initialize it (stdout only).
+    DLLogger.init_arb(backends=[ArbStdOutBackend(Verbosity.DEFAULT)],
+                      master_pid=os.getpid())
     set_seed(seed=0, verbose=False)
 
     res = {}
